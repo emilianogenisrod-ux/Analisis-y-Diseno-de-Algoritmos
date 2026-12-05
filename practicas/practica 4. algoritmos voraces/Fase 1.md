@@ -1,7 +1,3 @@
-**Nombre:** Emiliano Genis Rodriguez  
-**Boleta:** 2026630467  
-**GitHub:** emilianogenisrod-ux  
-
 # Práctica 4: Algoritmos Voraces y Codificación Huffman
 ## Fase 1: Teoría sin ayuda de la IA
 

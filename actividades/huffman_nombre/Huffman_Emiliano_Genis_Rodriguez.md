@@ -1,10 +1,5 @@
 # Actividad 29/10/2026: Codificación Huffman de mi nombre
 
-**Nombre:** Emiliano Genis Rodriguez  
-**Boleta:** 2026630467
-
----
-
 ## 1. Qué hice
 
 Tomé mi nombre completo, con apellidos, y lo convertí en ceros y unos usando el método Huffman. Conté los espacios como un caracter más, tal como pidió la actividad. En mi nombre no hay acentos, así que no hubo que quitar ninguno.

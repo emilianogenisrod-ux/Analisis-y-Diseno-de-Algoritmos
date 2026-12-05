@@ -1,7 +1,3 @@
-**Nombre:** Emiliano Genis Rodriguez  
-**Boleta:** 2026630467  
-**GitHub:** emilianogenisrod-ux  
-
 # Práctica 1: Algoritmos de Búsqueda — Reporte de Resultados
 
 > **Materia:** Análisis y Diseño de Algoritmos — ESCOM IPN  

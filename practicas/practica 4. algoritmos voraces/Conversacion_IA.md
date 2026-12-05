@@ -1,15 +1,6 @@
-# Conversación con IA — Práctica 4 (Algoritmos voraces / Huffman)
+# Conversación — Práctica 4 Huffman
 
-**Nombre:** Emiliano Genis Rodriguez  
-**Boleta:** 2026630467  
-**Herramienta:** Cursor / asistente de código  
-**Fecha:** noviembre 2026
-
-> Esta es la conversación usada para la Fase 2 del PDF. Se deja completa porque el examen/práctica pide adjuntarla.
-
----
-
-## Turno 1 — Prompt ingenuo (trampa de cadenas de texto)
+## 1
 
 **Yo:**
 
@@ -42,24 +33,23 @@ void compress_file_naive(
 
 Así cada letra se cambia por su código y todo queda en un solo string.
 
-**Yo (auditoría, con mis palabras):**
+**Yo:**
 
-Esto no comprime. Al contrario, crece.
+Eso no comprime. Al contrario, crece.
 
-- En un `std::string`, cada `'0'` o `'1'` ocupa 1 byte, no 1 bit.
-- Entonces si Huffman debía guardar 5 bits, esta versión guarda 5 bytes.
-- Multiplica el tamaño por 8 respecto al flujo real de bits.
-- Además, hacer `bits = bits + code` una y otra vez puede copiar todo el string muchas veces y se pone lento en archivos grandes.
+En un std::string cada '0' o '1' ocupa 1 byte, no 1 bit. Si Huffman debía guardar 5 bits, esta versión guarda 5 bytes. Multiplica el tamaño por 8.
 
-Ejemplo rápido: si el código Huffman total son 133 bits, esto guarda 133 caracteres = 133 bytes. El original del mensaje de la Fase 1 tiene 36 bytes, así que la “compresión” queda más grande que el archivo.
+Además, hacer bits = bits + code una y otra vez puede copiar todo el string muchas veces y se pone lento en archivos grandes.
+
+Ejemplo: si el código Huffman total son 133 bits, esto guarda 133 caracteres = 133 bytes. El mensaje de la Fase 1 tiene 36 bytes, así que la “compresión” queda más grande que el archivo.
 
 ---
 
-## Turno 2 — Contra-prompt: BitWriter / BitReader
+## 2
 
 **Yo:**
 
-Esa solución no sirve porque guarda los bits como texto y no comprime. Quiero una clase BitWriter y otra BitReader en C++. Deben empaquetar bits reales en un buffer de uint8_t usando desplazamientos << >> y máscaras & |. También quiero que el compresor use eso, no un string de "0" y "1".
+Esa solución no sirve porque guarda los bits como texto. Quiero una clase BitWriter y otra BitReader en C++. Deben empaquetar bits reales en un buffer de uint8_t usando << >> y máscaras & |. El compresor tiene que usar eso, no un string de "0" y "1".
 
 **IA:**
 
@@ -69,7 +59,7 @@ Correcto. Aquí va el empaquetado real:
 class BitWriter {
     std::vector<uint8_t> buffer;
     uint8_t current = 0;
-    int count = 0; // bits ya puestos en current
+    int count = 0;
 public:
     void writeBit(int bit) {
         current = (current << 1) | (bit & 1);
@@ -82,7 +72,7 @@ public:
     }
     void flush() {
         if (count > 0) {
-            current <<= (8 - count); // relleno a la derecha
+            current <<= (8 - count);
             buffer.push_back(current);
             current = 0;
             count = 0;
@@ -116,49 +106,39 @@ Con esto, 8 bits lógicos caben en 1 byte real.
 
 **Yo:**
 
-Bien. Eso sí empaqueta. Lo voy a integrar en `huffman.cpp` junto con el árbol.
+Ok, eso sí empaqueta. Lo voy a meter en huffman.cpp.
 
 ---
 
-## Turno 3 — Bug del último byte (padding)
+## 3
 
 **Yo:**
 
-Al empaquetar bits en bytes de 8, casi nunca el total es múltiplo exacto de 8. Si sobran 3 bits útiles, se rellenan 5 con ceros. Cuando la IA decodifica, ¿no va a inventar caracteres basura al final por esos ceros?
+Al empaquetar bits en bytes de 8, casi nunca el total es múltiplo exacto de 8. Si sobran 3 bits útiles, se rellenan 5 con ceros. Cuando se decodifica, ¿no va a inventar caracteres basura al final por esos ceros?
 
 Dame la rutina de decodificación y dime si falla con el padding.
 
 **IA:**
 
-Sí puede fallar. Si el decodificador sigue leyendo hasta acabar el archivo, los ceros de relleno se pueden interpretar como caminos del árbol y sacar letras que no existían.
+Sí puede fallar. Si el decodificador sigue leyendo hasta acabar el archivo, los ceros de relleno se pueden tomar como caminos del árbol y sacar letras que no existían.
 
-Una rutina ingenua sería:
-
-```cpp
-// peligroso: sigue hasta que se acaben los bytes
-while (hayBits) {
-    bajar por el árbol con cada bit;
-    si llega a hoja, emitir carácter y volver a la raíz;
-}
-```
-
-Eso no sabe cuántos bits del último byte son válidos.
+Una versión ingenua sería seguir hasta que se acaben los bytes. Eso no sabe cuántos bits del último byte son válidos.
 
 **Yo:**
 
-Oblígalo a corregirlo. Usa una de estas dos:
+Corrígelo. Usa una de estas dos:
 
-1. Guardar en la cabecera cuántos bits válidos tiene el último byte, o  
+1. Guardar en la cabecera cuántos bits válidos tiene el último byte, o
 2. Guardar el número total de caracteres originales (uint64_t).
 
-Prefiero las dos, por seguridad.
+Prefiero las dos.
 
 **IA:**
 
 Queda así la cabecera:
 
-- `uint64_t original_size` → cuántos caracteres había
-- `uint8_t valid_last_bits` → bits útiles del último byte (1 a 8)
+- uint64_t original_size → cuántos caracteres había
+- uint8_t valid_last_bits → bits útiles del último byte (1 a 8)
 
 Al descomprimir:
 
@@ -174,77 +154,60 @@ while (escritos < original_size) {
 }
 ```
 
-Así, aunque el último byte tenga ceros de relleno, el programa se detiene cuando ya recuperó exactamente `original_size` caracteres. No inventa basura al final.
+Así, aunque el último byte tenga ceros de relleno, el programa se detiene cuando ya recuperó exactamente original_size caracteres.
 
 **Yo:**
 
-Perfecto. Eso cierra el padding trap. También lo dejé en `huffman.cpp`.
+Bien. Eso también lo dejé en huffman.cpp.
 
 ---
 
-## Turno 4 — Benchmarks
+## 4
 
 **Yo:**
 
-Necesito comprobar el compresor con 3 casos:
+Necesito probar el compresor con 3 casos:
 
-A) Un archivo de texto con mucha repetición (código fuente o texto largo).  
-B) Un archivo ya comprimido (.zip, .jpg o .mp4).  
-C) Un archivo extremo con muchas letras 'A' repetidas.
+A) Un archivo de texto con mucha repetición  
+B) Un archivo ya comprimido (.zip, .jpg o .mp4)  
+C) Un archivo con muchas letras A repetidas
 
-Quiero el ratio BytesComprimidos / BytesOriginales × 100%, y que no se caiga en el caso de un solo símbolo.
+Quiero el ratio BytesComprimidos / BytesOriginales × 100%, y que no se caiga si solo hay un símbolo.
 
 **IA:**
 
-A) En texto con repetición, Huffman suele bajar el tamaño. El ratio queda por debajo de 100%.  
-B) En .zip / .jpg / .mp4 la entropía ya está cerca de 8 bits/byte. Huffman casi no encuentra patrones y el archivo puede crecer por la cabecera del árbol. Ratio > 100%.  
-C) Si el archivo es solo 'A', el alfabeto tiene 1 símbolo. Hay que cuidar el árbol: si no se crea un hijo dummy o un caso especial, el programa puede fallar o no saber qué bit emitir. En la implementación se fuerza un nodo interno con un solo hijo para ese caso.
+A) En texto con repetición, Huffman suele bajar el tamaño. Ratio menor a 100%.  
+B) En zip/jpg/mp4 la entropía ya está cerca de 8 bits/byte. Casi no encuentra patrones y el archivo puede crecer por la cabecera. Ratio > 100%.  
+C) Si el archivo es solo A, el alfabeto tiene 1 símbolo. Hay que cuidar el árbol; si no, puede fallar. Se fuerza un nodo interno con un solo hijo para ese caso.
 
 **Yo:**
 
-Corrí esas pruebas con el programa. Resumen:
+Corrí esas pruebas. Resumen:
 
-| Caso | Qué pasó |
+| Caso | Resultado |
 | --- | --- |
 | A. Texto / código | Comprime. Ratio menor a 100%. |
-| B. Archivo ya comprimido | Casi no baja, a veces crece por la cabecera. Cuadra con H(X) ≈ 8. |
-| C. Solo letras 'A' | Con el caso borde del árbol, no se cuelga ni divide entre cero. |
+| B. Ya comprimido | Casi no baja, a veces crece por la cabecera. |
+| C. Solo A | Con el caso borde del árbol no se cuelga. |
 
 ---
 
-## Turno 5 — Ajustes finales del código
+## 5
 
 **Yo:**
 
-Junta todo en un solo `huffman.cpp`:
-
-- construir árbol
-- BitWriter / BitReader
-- cabecera con tamaño original y bits válidos del último byte
-- serializar el árbol
-- benchmarks A, B y C
-- caso de un solo símbolo
+Junta todo en un solo huffman.cpp: árbol, BitWriter/BitReader, cabecera con tamaño original y bits válidos, serializar el árbol, benchmarks A B C y el caso de un solo símbolo.
 
 **IA:**
 
-Listo. La estructura queda:
+La estructura queda:
 
 1. Contar frecuencias  
-2. Armar el árbol (min-heap)  
+2. Armar el árbol  
 3. Generar códigos  
 4. Escribir cabecera + árbol + bits empaquetados  
-5. Leer cabecera + árbol + bits y recuperar exactamente `original_size` caracteres  
+5. Leer cabecera + árbol + bits y recuperar exactamente original_size caracteres  
 
 **Yo:**
 
-Con eso cierro la Fase 2. La Fase 1 la resolví sin IA (frecuencias, entropía, árbol, códigos y desigualdad de Shannon del mensaje ABRACADABRA_ALGORITMO_AVANZADO_ESCOM).
-
----
-
-## Conclusión corta de la conversación
-
-1. Guardar Huffman como texto `"01011"` no comprime; multiplica el tamaño.  
-2. Hay que empaquetar bits reales con BitWriter/BitReader.  
-3. El padding del último byte se controla guardando el tamaño original (y/o los bits válidos).  
-4. En archivos ya comprimidos Huffman no ayuda mucho.  
-5. El caso de un solo símbolo se tiene que tratar aparte para que no falle el árbol.
+Listo. Con eso cierro la Fase 2. La Fase 1 la hice sin IA: frecuencias, entropía, árbol, códigos y desigualdad de Shannon del mensaje ABRACADABRA_ALGORITMO_AVANZADO_ESCOM.

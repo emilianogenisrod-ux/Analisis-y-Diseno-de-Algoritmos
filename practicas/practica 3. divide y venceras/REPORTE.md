@@ -1,7 +1,3 @@
-**Nombre:** Emiliano Genis Rodriguez  
-**Boleta:** 2026630467  
-**GitHub:** emilianogenisrod-ux  
-
 # Práctica 3: Divide y Vencerás (Quickselect y Multiplicación de Strassen) — Reporte de Resultados y Análisis de Rendimiento
 
 > **Materia:** Análisis y Diseño de Algoritmos — ESCOM IPN  

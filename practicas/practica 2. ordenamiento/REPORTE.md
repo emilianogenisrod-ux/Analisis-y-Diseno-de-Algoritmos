@@ -1,7 +1,3 @@
-**Nombre:** Emiliano Genis Rodriguez  
-**Boleta:** 2026630467  
-**GitHub:** emilianogenisrod-ux  
-
 # Práctica 2: Algoritmos de Ordenamiento — Reporte de Resultados y Análisis de Rendimiento
 
 > **Materia:** Análisis y Diseño de Algoritmos — ESCOM IPN  

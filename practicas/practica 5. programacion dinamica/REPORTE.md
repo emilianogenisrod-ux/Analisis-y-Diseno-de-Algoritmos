@@ -1,7 +1,3 @@
-**Nombre:** Emiliano Genis Rodriguez  
-**Boleta:** 2026630467  
-**GitHub:** emilianogenisrod-ux  
-
 # Práctica 5: Programación Dinámica (Mochila 0/1, Cambio de Monedas, LCSq y LCS) — Reporte de Resultados y Análisis de Rendimiento
 
 > **Materia:** Análisis y Diseño de Algoritmos — ESCOM IPN  
